@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Be My Valentine 💖</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffd7df, #f9c6d3 45%, #f7e3c7);
+      font-family: "Georgia", "Times New Roman", serif;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255,255,255,0.35), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(255,255,255,0.25), transparent 40%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.08), rgba(255,255,255,0.08) 1px, transparent 1px, transparent 6px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .float-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .float-layer span {
+      position: absolute;
+      opacity: 0.6;
+    }
+
+    .float-heart {
+      font-size: 22px;
+      animation: drift-up var(--duration) ease-in-out infinite alternate;
+      filter: drop-shadow(0 6px 10px rgba(255, 77, 109, 0.25));
+    }
+
+    .float-cloud {
+      font-size: 54px;
+      opacity: 0.35;
+      animation: drift-side var(--duration) ease-in-out infinite alternate;
+      filter: blur(0.2px);
+    }
+
+    .book {
+      position: relative;
+      background: #fffaf2;
+      padding: 56px 46px 42px;
+      border-radius: 22px;
+      text-align: center;
+      box-shadow:
+        0 25px 60px rgba(92, 28, 45, 0.25),
+        inset 0 0 0 1px rgba(148, 76, 94, 0.15);
+      max-width: 460px;
+      margin: 0 auto;
+      z-index: 1;
+      border: 4px solid #f2d5b8;
+    }
+
+    .book::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      border: 2px dashed rgba(202, 139, 116, 0.4);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    .ribbon {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ff5778;
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-family: "Brush Script MT", "Comic Sans MS", cursive;
+      font-size: 20px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 10px 20px rgba(255, 87, 120, 0.35);
+    }
+
+    h1 {
+      color: #ff4d6d;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    p {
+      font-size: 18px;
+      margin: 10px 0 26px;
+    }
+
+    .buttons {
+      position: relative;
+      height: 80px;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-size: 17px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      position: absolute;
+      transition: transform 0.2s ease;
+    }
+
+    #yes {
+      background: #ff4d6d;
+      color: white;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #no {
+      background: #ccc;
+      color: #333;
+      left: 20%;
+      top: 6px;
+    }
+
+    .creature {
+      font-size: 50px;
+      margin-bottom: 10px;
+      animation: float 2s ease-in-out infinite;
+    }
+
+    .creature span {
+      display: inline-block;
+      animation: wiggle 1.5s infinite;
+    }
+
+    .creature span:nth-child(2) { animation-delay: 0.3s; }
+    .creature span:nth-child(3) { animation-delay: 0.6s; }
+
+    .section-title {
+      font-family: "Brush Script MT", "Comic Sans MS", cursive;
+      font-size: 22px;
+      color: #b04b63;
+      margin: 16px 0 10px;
+    }
+
+    .reasons {
+      display: grid;
+      gap: 8px;
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .reasons li {
+      background: #fff1f4;
+      border: 1px solid #f5c6d0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+
+    .polaroid-section {
+      margin: 18px 0 20px;
+    }
+
+    .polaroid-strip {
+      display: flex;
+      gap: 14px;
+      padding: 10px 6px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .polaroid {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 10px 10px 18px;
+      box-shadow: 0 12px 26px rgba(92, 28, 45, 0.2);
+      min-width: 130px;
+      scroll-snap-align: center;
+      transform: rotate(var(--tilt));
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .polaroid figcaption {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8b4a5a;
+      font-family: "Brush Script MT", "Comic Sans MS", cursive;
+    }
+
+    .date-card {
+      background: #fff5e7;
+      border: 1px solid #f2d5b8;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    .date-options {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 8px 0 6px;
+    }
+
+    .date-options button {
+      position: static;
+      background: #ffe1b6;
+      color: #7a3f2f;
+      border-radius: 18px;
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+
+    .date-options button.active {
+      background: #ff9a3e;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .date-selected {
+      font-size: 15px;
+      color: #7a3f2f;
+      margin: 6px 0 0;
+    }
+
+    #yes:hover {
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    #no:hover {
+      transform: scale(1.05);
+    }
+
+    .no-dodge {
+      animation: dodge 0.25s ease;
+    }
+
+    .trail-heart {
+      position: absolute;
+      font-size: 16px;
+      transform: translate(-50%, -50%);
+      animation: trail 0.8s ease-out forwards;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    #celebration {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: radial-gradient(circle at top, #ff7aa2, #ff4d6d 40%, #b93d5a 100%);
+      color: white;
+      z-index: 10;
+      text-align: center;
+      font-family: "Georgia", "Times New Roman", serif;
+      overflow: hidden;
+    }
+
+    #celebration.show {
+      display: flex;
+    }
+
+    .celebrate-title {
+      font-size: 42px;
+      margin: 0 0 6px;
+      animation: pop 0.6s ease-out forwards;
+    }
+
+    .celebrate-sub {
+      font-size: 20px;
+      margin: 0 0 18px;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #ffd3e1;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      animation: sparkle 1.4s ease-in-out infinite;
+      opacity: 0.8;
+    }
+
+    .firework {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff5c2;
+      border-radius: 50%;
+      box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.9),
+        0 0 24px rgba(255, 255, 255, 0.6);
+      animation: firework 1.8s ease-in-out infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes wiggle {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(5deg); }
+      75% { transform: rotate(-5deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.7; }
+      50% { transform: translateY(-18px) scale(1.3); opacity: 1; }
+    }
+
+    @keyframes firework {
+      0% { transform: scale(0.5); opacity: 0.4; }
+      50% { transform: scale(2.2); opacity: 1; }
+      100% { transform: scale(0.4); opacity: 0.3; }
+    }
+
+    @keyframes drift-up {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      100% { transform: translate(var(--drift-x), var(--drift-y)) rotate(10deg); }
+    }
+
+    @keyframes drift-side {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(var(--drift-x), 0); }
+    }
+
+    @keyframes dodge {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.08) rotate(-6deg); }
+      60% { transform: scale(0.95) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes trail {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
+      100% { transform: translate(-50%, -120%) scale(0.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="float-layer" aria-hidden="true"></div>
+
+  <div class="book">
+    <div class="ribbon">Chapter One: Us</div>
+    <div class="creature"><span>🐻‍❄️</span><span>💗</span><span>🐰</span></div>
+    <h1>Isha Will you be my Valentine?</h1>
+    <p>A tiny storybook page asking the biggest question.</p>
+
+    <div class="section-title">Why I Adore You</div>
+    <ul class="reasons">
+      <li>You make ordinary days feel golden.</li>
+      <li>Your laugh is my favorite soundtrack.</li>
+      <li>Every moment with you feels like home.</li>
+    </ul>
+
+    <div class="polaroid-section">
+      <div class="section-title">Our Little Memories</div>
+      <div class="polaroid-strip">
+        <figure class="polaroid" style="--tilt:-4deg;">
+          <img src="valentine-assets/IMG_8719.jpg" alt="Us memory 1">
+          <figcaption>Always you</figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt:3deg;">
+          <img src="valentine-assets/IMG_8797.jpg" alt="Us memory 2">
+          <figcaption>Golden hour</figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt:-2deg;">
+          <img src="valentine-assets/IMG_8811.jpg" alt="Us memory 3">
+          <figcaption>My favorite</figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt:4deg;">
+          <img src="valentine-assets/IMG_8965.jpg" alt="Us memory 4">
+          <figcaption>Sweetest</figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt:-3deg;">
+          <img src="valentine-assets/IMG_8980.jpg" alt="Us memory 5">
+          <figcaption>Forever feels</figcaption>
+        </figure>
+        <figure class="polaroid" style="--tilt:2deg;">
+          <img src="valentine-assets/IMG_8994.jpg" alt="Us memory 6">
+          <figcaption>My sunshine</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="date-card">
+      <div class="section-title">Pick Our Date</div>
+      <div class="date-options">
+        <button type="button" class="date-btn">Cozy movie & snacks</button>
+        <button type="button" class="date-btn">Sunset picnic</button>
+        <button type="button" class="date-btn">Dessert crawl</button>
+      </div>
+      <div class="date-selected">Selected: <span id="dateChoice">Surprise me ✨</span></div>
+    </div>
+
+    <div class="buttons">
+      <button id="yes" onclick="sayYes()">Yes 💖</button>
+      <button id="no">No 😢</button>
+    </div>
+  </div>
+
+  <div id="celebration" aria-hidden="true">
+    <div class="celebrate-title">YAYYYYY 💘</div>
+    <div class="celebrate-sub">Chapter Two: Forever starts now.</div>
+    <div style="font-size:60px;">🦄💖🐻‍❄️🐰💖🦄</div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("no");
+    const dateButtons = document.querySelectorAll(".date-btn");
+    const dateChoice = document.getElementById("dateChoice");
+    const celebration = document.getElementById("celebration");
+    const floatLayer = document.querySelector(".float-layer");
+    const buttonsWrap = document.querySelector(".buttons");
+
+    function seedBackground() {
+      for (let i = 0; i < 14; i++) {
+        const heart = document.createElement("span");
+        heart.className = "float-heart";
+        heart.textContent = "💖";
+        heart.style.left = Math.random() * 100 + "%";
+        heart.style.top = Math.random() * 100 + "%";
+        heart.style.setProperty("--duration", 6 + Math.random() * 6 + "s");
+        heart.style.setProperty("--drift-x", (Math.random() * 40 - 20) + "px");
+        heart.style.setProperty("--drift-y", (-20 - Math.random() * 40) + "px");
+        floatLayer.appendChild(heart);
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const cloud = document.createElement("span");
+        cloud.className = "float-cloud";
+        cloud.textContent = "☁️";
+        cloud.style.left = Math.random() * 100 + "%";
+        cloud.style.top = Math.random() * 70 + "%";
+        cloud.style.setProperty("--duration", 12 + Math.random() * 10 + "s");
+        cloud.style.setProperty("--drift-x", (40 + Math.random() * 60) + "px");
+        floatLayer.appendChild(cloud);
+      }
+    }
+
+    function leaveTrail() {
+      const btnRect = noBtn.getBoundingClientRect();
+      const parentRect = buttonsWrap.getBoundingClientRect();
+      const trail = document.createElement("span");
+      trail.className = "trail-heart";
+      trail.textContent = "💗";
+      trail.style.left = (btnRect.left - parentRect.left + btnRect.width / 2) + "px";
+      trail.style.top = (btnRect.top - parentRect.top + btnRect.height / 2) + "px";
+      buttonsWrap.appendChild(trail);
+      trail.addEventListener("animationend", () => trail.remove());
+    }
+
+    function dodgeNoButton() {
+      const maxX = Math.max(0, buttonsWrap.clientWidth - noBtn.offsetWidth);
+      const maxY = Math.max(0, buttonsWrap.clientHeight - noBtn.offsetHeight);
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      noBtn.classList.remove("no-dodge");
+      void noBtn.offsetWidth;
+      noBtn.classList.add("no-dodge");
+    }
+
+    noBtn.addEventListener("mouseover", () => {
+      leaveTrail();
+      dodgeNoButton();
+    });
+
+    dateButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dateButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        dateChoice.textContent = btn.textContent;
+      });
+    });
+
+    function seedCelebration() {
+      for (let i = 0; i < 18; i++) {
+        const sparkle = document.createElement("div");
+        sparkle.className = "sparkle";
+        sparkle.style.left = Math.random() * 100 + "%";
+        sparkle.style.top = Math.random() * 100 + "%";
+        sparkle.style.animationDelay = (Math.random() * 1.2) + "s";
+        celebration.appendChild(sparkle);
+      }
+
+      for (let i = 0; i < 10; i++) {
+        const firework = document.createElement("div");
+        firework.className = "firework";
+        firework.style.left = Math.random() * 100 + "%";
+        firework.style.top = Math.random() * 100 + "%";
+        firework.style.animationDelay = (Math.random() * 1.5) + "s";
+        celebration.appendChild(firework);
+      }
+    }
+
+    function sayYes() {
+      if (!celebration.classList.contains("show")) {
+        seedCelebration();
+        celebration.classList.add("show");
+        celebration.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    seedBackground();
+  </script>
+
+</body>
+</html>
